@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Employees from "./Employees";
 import {
     createTodo,
     deleteTodo,
@@ -10,6 +11,7 @@ import {
 function App() {
     const [todos, setTodos] = useState<Todo[]>([]);
     const [title, setTitle] = useState("");
+    const [page, setPage] = useState<"todos" | "employees">("todos");
 
     useEffect(() => {
         getTodos().then(setTodos);
@@ -35,37 +37,59 @@ function App() {
         setTodos(todos.filter((t) => t.id !== id));
     }
 
+
     return (
-        <div>
-            <h1>Todo'lar</h1>
+        <main className="app">
+            <nav className="tabs">
+                <button
+                    className={page === "todos" ? "active" : ""}
+                    onClick={() => setPage("todos")}
+                >
+                    Todo'lar
+                </button>
+                <button
+                    className={page === "employees" ? "active" : ""}
+                    onClick={() => setPage("employees")}
+                >
+                    Personel
+                </button>
+            </nav>
 
-            <form onSubmit={handleSubmit}>
-                <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Yeni görev..."
-                />
-                <button type="submit">Ekle</button>
-            </form>
+            {page === "todos" ? (
+                <>
+                    <h1>Todo'lar</h1>
 
-            <ul>
-                {todos.map((todo) => (
-                    <li key={todo.id}>
+                    <form className="todo-form" onSubmit={handleSubmit}>
                         <input
-                            type="checkbox"
-                            checked={todo.isDone}
-                            onChange={() => handleToggle(todo)}
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            placeholder="Yeni görev..."
                         />
-                        <span
-                            style={{ textDecoration: todo.isDone ? "line-through" : "none" }}
-                        >
-              {todo.title}
-            </span>
-                        <button onClick={() => handleDelete(todo.id)}>Sil</button>
-                    </li>
-                ))}
-            </ul>
-        </div>
+                        <button type="submit">Ekle</button>
+                    </form>
+
+                    {todos.length === 0 && <p className="empty">Henüz görev yok.</p>}
+
+                    <ul className="todo-list">
+                        {todos.map((todo) => (
+                            <li key={todo.id} className={todo.isDone ? "todo done" : "todo"}>
+                                <input
+                                    type="checkbox"
+                                    checked={todo.isDone}
+                                    onChange={() => handleToggle(todo)}
+                                />
+                                <span>{todo.title}</span>
+                                <button className="delete" onClick={() => handleDelete(todo.id)}>
+                                    Sil
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ) : (
+                <Employees />
+            )}
+        </main>
     );
 }
 
