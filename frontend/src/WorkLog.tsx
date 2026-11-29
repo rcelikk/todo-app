@@ -31,7 +31,9 @@ function WorkLog({ employee }: Props) {
     const [error, setError] = useState("");
 
     useEffect(() => {
-        getWorkSessions(employee.id).then(setSessions);
+        getWorkSessions(employee.id)
+            .then(setSessions)
+            .catch(() => setError("Mesai kayıtları alınamadı. API çalışıyor mu?"));
     }, [employee.id]);
 
     const isWorking = sessions.some((s) => s.endedAt === null);

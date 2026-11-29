@@ -22,7 +22,7 @@ body {
 }
 
 .app {
-  max-width: 480px;
+  max-width: 640px;
   margin: 48px auto;
   padding: 24px;
   background: var(--card);
@@ -175,4 +175,82 @@ button {
 
 .error {
   color: var(--danger);
+}
+
+.todo-form label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.todo-form input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
+.worklog-actions input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.todo.total {
+  font-weight: 700;
+}
+
+.search {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.search:focus,
+.edit-input:focus {
+  outline: 2px solid var(--primary);
+  border-color: transparent;
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.todo.selected {
+  background: #eef2ff;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.card-label {
+  color: var(--muted);
+  font-size: 0.9rem;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Employees from "./Employees";
+import Overview from "./Overview";
 import {
     createTodo,
     deleteTodo,
@@ -8,44 +9,67 @@ import {
     type Todo,
 } from "./api";
 
+type Page = "overview" | "employees" | "todos";
+
+function errorMessage(err: unknown) {
+    return err instanceof Error ? err.message : "Bir hata oluştu";
+}
+
 function App() {
     const [todos, setTodos] = useState<Todo[]>([]);
     const [title, setTitle] = useState("");
-    const [page, setPage] = useState<"todos" | "employees">("todos");
+    const [error, setError] = useState("");
+    const [page, setPage] = useState<Page>("overview");
 
     useEffect(() => {
-        getTodos().then(setTodos);
+        getTodos()
+            .then(setTodos)
+            .catch(() => setError("Görevler alınamadı. API çalışıyor mu?"));
     }, []);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         if (!title.trim()) return;
 
-        const created = await createTodo(title.trim());
-        setTodos([...todos, created]);
-        setTitle("");
+        try {
+            setError("");
+            const created = await createTodo(title.trim());
+            setTodos([...todos, created]);
+            setTitle("");
+        } catch (err) {
+            setError(errorMessage(err));
+        }
     }
 
     async function handleToggle(todo: Todo) {
-        const updated = { ...todo, isDone: !todo.isDone };
-        await updateTodo(updated);
-        setTodos(todos.map((t) => (t.id === todo.id ? updated : t)));
+        try {
+            setError("");
+            const updated = { ...todo, isDone: !todo.isDone };
+            await updateTodo(updated);
+            setTodos(todos.map((t) => (t.id === todo.id ? updated : t)));
+        } catch (err) {
+            setError(errorMessage(err));
+        }
     }
 
     async function handleDelete(id: number) {
-        await deleteTodo(id);
-        setTodos(todos.filter((t) => t.id !== id));
+        try {
+            setError("");
+            await deleteTodo(id);
+            setTodos(todos.filter((t) => t.id !== id));
+        } catch (err) {
+            setError(errorMessage(err));
+        }
     }
-
 
     return (
         <main className="app">
             <nav className="tabs">
                 <button
-                    className={page === "todos" ? "active" : ""}
-                    onClick={() => setPage("todos")}
+                    className={page === "overview" ? "active" : ""}
+                    onClick={() => setPage("overview")}
                 >
-                    Todo'lar
+                    Özet
                 </button>
                 <button
                     className={page === "employees" ? "active" : ""}
@@ -53,9 +77,19 @@ function App() {
                 >
                     Personel
                 </button>
+                <button
+                    className={page === "todos" ? "active" : ""}
+                    onClick={() => setPage("todos")}
+                >
+                    Todo'lar
+                </button>
             </nav>
 
-            {page === "todos" ? (
+            {page === "overview" && <Overview />}
+
+            {page === "employees" && <Employees />}
+
+            {page === "todos" && (
                 <>
                     <h1>Todo'lar</h1>
 
@@ -67,6 +101,8 @@ function App() {
                         />
                         <button type="submit">Ekle</button>
                     </form>
+
+                    {error && <p className="error">{error}</p>}
 
                     {todos.length === 0 && <p className="empty">Henüz görev yok.</p>}
 
@@ -86,8 +122,6 @@ function App() {
                         ))}
                     </ul>
                 </>
-            ) : (
-                <Employees />
             )}
         </main>
     );

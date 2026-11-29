@@ -9,4 +9,5 @@ public class AppDbContext : DbContext
     public DbSet<Todo> Todos => Set<Todo>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<WorkSession> WorkSessions => Set<WorkSession>();   
+    public DbSet<Leave> Leaves => Set<Leave>();   
 }

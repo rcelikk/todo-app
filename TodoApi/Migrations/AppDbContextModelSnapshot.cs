@@ -42,6 +42,33 @@ namespace TodoApi.Migrations
                     b.ToTable("Employees");
                 });
 
+            modelBuilder.Entity("TodoApi.Leave", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("Leaves");
+                });
+
             modelBuilder.Entity("TodoApi.Todo", b =>
                 {
                     b.Property<int>("Id")
@@ -84,6 +111,17 @@ namespace TodoApi.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.ToTable("WorkSessions");
+                });
+
+            modelBuilder.Entity("TodoApi.Leave", b =>
+                {
+                    b.HasOne("TodoApi.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("TodoApi.WorkSession", b =>
