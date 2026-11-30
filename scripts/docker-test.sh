@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-COMPOSE="docker compose -f docker-compose.full.yml"
+COMPOSE="docker compose"
 fail=0
 
 check() {
@@ -20,7 +20,6 @@ check() {
 }
 
 echo "1) Eski kutular durduruluyor (veritabanı verisi silinmez)..."
-docker compose down
 $COMPOSE down
 
 for port in 5178 5173; do

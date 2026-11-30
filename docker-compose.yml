@@ -1,3 +1,6 @@
+# Tüm uygulamayı (veritabanı + API + arayüz) tek komutla çalıştırır:
+#   docker compose up --build
+# Arayüz: http://localhost:5173   API: http://localhost:5178
 services:
   db:
     image: postgres:16
@@ -10,6 +13,32 @@ services:
       - "5432:5432"
     volumes:
       - todo_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo_user -d todo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./TodoApi
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Kutunun içinde "localhost" kutunun kendisidir, veritabanına servis adıyla (db) bağlanılır
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=todo_db;Username=todo_user;Password=todo_pass"
+    ports:
+      - "5178:8080"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5178
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
 
 volumes:
   todo_data:
