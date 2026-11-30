@@ -64,10 +64,10 @@ function Leaves({ employee }: Props) {
     }
 
     return (
-        <section className="worklog">
+        <section className="panel">
             <h2>{employee.fullName} - İzinler</h2>
 
-            <form className="todo-form" onSubmit={handleSubmit}>
+            <form className="form" onSubmit={handleSubmit}>
                 <input
                     type="date"
                     value={startDate}
@@ -93,9 +93,9 @@ function Leaves({ employee }: Props) {
 
             {leaves.length === 0 && <p className="empty">Henüz izin yok.</p>}
 
-            <ul className="todo-list">
+            <ul className="list">
                 {leaves.map((l) => (
-                    <li key={l.id} className="todo">
+                    <li key={l.id} className="row">
                         <span>
                             {formatDate(l.startDate)} → {formatDate(l.endDate)} (
                             {dayCount(l.startDate, l.endDate)} gün)

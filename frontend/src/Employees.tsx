@@ -125,7 +125,7 @@ function Employees() {
         <>
             <h1>Personel</h1>
 
-            <form className="todo-form" onSubmit={handleSubmit}>
+            <form className="form" onSubmit={handleSubmit}>
                 <input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
@@ -164,13 +164,13 @@ function Employees() {
                 <p className="empty">Aramayla eşleşen personel yok.</p>
             )}
 
-            <ul className="todo-list">
+            <ul className="list">
                 {visible.map((emp) => {
                     const status = statusOf(emp);
                     return (
                         <li
                             key={emp.id}
-                            className={emp.id === selectedId ? "todo selected" : "todo"}
+                            className={emp.id === selectedId ? "row selected" : "row"}
                         >
                             {editingId === emp.id ? (
                                 <div className="edit-grid">

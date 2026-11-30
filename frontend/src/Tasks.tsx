@@ -126,7 +126,7 @@ function Tasks() {
         <>
             <h1>Görevler</h1>
 
-            <form className="todo-form" onSubmit={handleSubmit}>
+            <form className="form" onSubmit={handleSubmit}>
                 <input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}

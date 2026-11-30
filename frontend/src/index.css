@@ -43,13 +43,13 @@ button {
   font-size: 0.95rem;
 }
 
-.todo-form {
+.form {
   display: flex;
   gap: 8px;
   margin-bottom: 20px;
 }
 
-.todo-form input {
+.form input {
   flex: 1;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -57,27 +57,27 @@ button {
   font-size: 1rem;
 }
 
-.todo-form input:focus {
+.form input:focus {
   outline: 2px solid var(--primary);
   border-color: transparent;
 }
 
-.todo-form button {
+.form button {
   background: var(--primary);
   color: white;
 }
 
-.todo-form button:hover {
+.form button:hover {
   background: var(--primary-hover);
 }
 
-.todo-list {
+.list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.todo {
+.row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -85,23 +85,12 @@ button {
   border-bottom: 1px solid var(--border);
 }
 
-.todo:last-child {
+.row:last-child {
   border-bottom: none;
 }
 
-.todo span {
+.row span {
   flex: 1;
-}
-
-.todo.done span {
-  text-decoration: line-through;
-  color: var(--muted);
-}
-
-.todo input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
 }
 
 .delete {
@@ -145,60 +134,54 @@ button {
   background: var(--border);
 }
 
-.worklog {
+.panel {
   margin-top: 24px;
   padding-top: 16px;
   border-top: 2px solid var(--border);
 }
 
-.worklog h2 {
+.panel h2 {
   margin: 0 0 12px;
   font-size: 1.1rem;
 }
 
-.worklog-actions {
+.panel-actions {
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
 }
 
-.worklog-actions button {
+.panel-actions button {
   background: var(--primary);
   color: white;
-}
-
-.worklog-actions button:disabled {
-  background: var(--border);
-  color: var(--muted);
-  cursor: not-allowed;
 }
 
 .error {
   color: var(--danger);
 }
 
-.todo-form label {
+.form label {
   display: flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
 }
 
-.todo-form input[type="checkbox"] {
+.form input[type="checkbox"] {
   flex: none;
   width: 18px;
   height: 18px;
   padding: 0;
 }
 
-.worklog-actions input {
+.panel-actions input {
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 1rem;
 }
 
-.todo.total {
+.row.total {
   font-weight: 700;
 }
 
@@ -226,7 +209,7 @@ button {
   font-size: 0.95rem;
 }
 
-.todo.selected {
+.row.selected {
   background: #eef2ff;
 }
 
@@ -255,12 +238,12 @@ button {
   font-size: 0.9rem;
 }
 
-.todo-form {
+.form {
   flex-wrap: wrap;
   align-items: flex-end;
 }
 
-.todo-form .field {
+.form .field {
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
@@ -300,7 +283,7 @@ button {
   font-size: 0.8rem;
 }
 
-.todo .emp-salary {
+.row .emp-salary {
   flex: none;
   white-space: nowrap;
 }
@@ -351,7 +334,7 @@ button {
   max-width: 1000px;
 }
 
-.todo-form select,
+.form select,
 .assignee {
   padding: 10px 12px;
   border: 1px solid var(--border);

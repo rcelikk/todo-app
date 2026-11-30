@@ -33,10 +33,10 @@ function SalaryCalc({ employee }: Props) {
     }
 
     return (
-        <section className="worklog">
+        <section className="panel">
             <h2>{employee.fullName} - Maaş</h2>
 
-            <div className="worklog-actions">
+            <div className="panel-actions">
                 <input
                     type="month"
                     value={month}
@@ -48,32 +48,32 @@ function SalaryCalc({ employee }: Props) {
             {error && <p className="error">{error}</p>}
 
             {salary && (
-                <ul className="todo-list">
-                    <li className="todo">
+                <ul className="list">
+                    <li className="row">
                         <span>Aylık maaş</span>
                         <span>{money(salary.monthlySalary)}</span>
                     </li>
-                    <li className="todo">
+                    <li className="row">
                         <span>Çalışılan gün</span>
                         <span>{salary.workedDays} / 30</span>
                     </li>
-                    <li className="todo">
+                    <li className="row">
                         <span>Hak edilen maaş</span>
                         <span>{money(salary.earnedSalary)}</span>
                     </li>
-                    <li className="todo">
+                    <li className="row">
                         <span>Ücretli izin</span>
                         <span>{salary.paidLeaveDays} gün</span>
                     </li>
-                    <li className="todo">
+                    <li className="row">
                         <span>Ücretsiz izin</span>
                         <span>{salary.unpaidLeaveDays} gün</span>
                     </li>
-                    <li className="todo">
+                    <li className="row">
                         <span>Kesinti</span>
                         <span>- {money(salary.deduction)}</span>
                     </li>
-                    <li className="todo total">
+                    <li className="row total">
                         <span>Net maaş</span>
                         <span>{money(salary.netSalary)}</span>
                     </li>
