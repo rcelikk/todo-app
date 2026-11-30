@@ -34,8 +34,14 @@ namespace TodoApi.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateOnly>("HireDate")
+                        .HasColumnType("date");
+
                     b.Property<decimal>("MonthlySalary")
                         .HasColumnType("numeric");
+
+                    b.Property<DateOnly?>("TerminationDate")
+                        .HasColumnType("date");
 
                     b.HasKey("Id");
 
@@ -77,8 +83,17 @@ namespace TodoApi.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsDone")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -86,31 +101,9 @@ namespace TodoApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Todos");
-                });
-
-            modelBuilder.Entity("TodoApi.WorkSession", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("EmployeeId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("EndedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("StartedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("WorkSessions");
+                    b.ToTable("Todos");
                 });
 
             modelBuilder.Entity("TodoApi.Leave", b =>
@@ -124,13 +117,12 @@ namespace TodoApi.Migrations
                     b.Navigation("Employee");
                 });
 
-            modelBuilder.Entity("TodoApi.WorkSession", b =>
+            modelBuilder.Entity("TodoApi.Todo", b =>
                 {
                     b.HasOne("TodoApi.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Employee");
                 });

@@ -19,24 +19,35 @@ public class SummaryController : ControllerBase
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
 
-        var totalEmployees = await _db.Employees.CountAsync();
-        var monthlyPayroll = await _db.Employees
+        var active = _db.Employees.Where(e =>
+            e.HireDate <= today
+            && (e.TerminationDate == null || e.TerminationDate >= today));
+
+        var activeEmployees = await active.CountAsync();
+        var monthlyPayroll = await active
             .SumAsync(e => (decimal?)e.MonthlySalary) ?? 0m;
-        var workingNow = await _db.WorkSessions
-            .CountAsync(w => w.EndedAt == null);
+        var terminated = await _db.Employees
+            .CountAsync(e => e.TerminationDate != null && e.TerminationDate < today);
         var onLeaveToday = await _db.Leaves
             .Where(l => l.StartDate <= today && l.EndDate >= today)
             .Select(l => l.EmployeeId)
             .Distinct()
             .CountAsync();
 
+        var tasksInProgress = await _db.Todos
+            .CountAsync(t => !t.IsDone && t.StartedAt != null);
+        var tasksCompleted = await _db.Todos.CountAsync(t => t.IsDone);
+
         return new SummaryResult(
-            totalEmployees, workingNow, onLeaveToday, monthlyPayroll);
+            activeEmployees, onLeaveToday, terminated, monthlyPayroll,
+            tasksInProgress, tasksCompleted);
     }
 }
 
 public record SummaryResult(
-    int TotalEmployees,
-    int WorkingNow,
+    int ActiveEmployees,
     int OnLeaveToday,
-    decimal MonthlyPayroll);
+    int Terminated,
+    decimal MonthlyPayroll,
+    int TasksInProgress,
+    int TasksCompleted);

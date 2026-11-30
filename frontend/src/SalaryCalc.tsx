@@ -54,6 +54,14 @@ function SalaryCalc({ employee }: Props) {
                         <span>{money(salary.monthlySalary)}</span>
                     </li>
                     <li className="todo">
+                        <span>Çalışılan gün</span>
+                        <span>{salary.workedDays} / 30</span>
+                    </li>
+                    <li className="todo">
+                        <span>Hak edilen maaş</span>
+                        <span>{money(salary.earnedSalary)}</span>
+                    </li>
+                    <li className="todo">
                         <span>Ücretli izin</span>
                         <span>{salary.paidLeaveDays} gün</span>
                     </li>

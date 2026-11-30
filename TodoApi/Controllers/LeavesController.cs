@@ -26,11 +26,16 @@ public class LeavesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Leave>> Create(int employeeId, Leave leave)
     {
-        var exists = await _db.Employees.AnyAsync(e => e.Id == employeeId);
-        if (!exists) return NotFound();
+        var employee = await _db.Employees.FindAsync(employeeId);
+        if (employee is null) return NotFound();
 
         if (leave.EndDate < leave.StartDate)
             return BadRequest("Bitiş tarihi başlangıçtan önce olamaz.");
+
+        if (leave.StartDate < employee.HireDate)
+            return BadRequest("İzin, işe giriş tarihinden önce başlayamaz.");
+        if (employee.TerminationDate is { } termination && leave.EndDate > termination)
+            return BadRequest("İzin, işten ayrılış tarihinden sonra bitemez.");
 
         var overlaps = await _db.Leaves.AnyAsync(l =>
             l.EmployeeId == employeeId

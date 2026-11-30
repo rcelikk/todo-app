@@ -23,10 +23,8 @@ public class EmployeesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Employee>> Create(Employee employee)
     {
-        if (string.IsNullOrWhiteSpace(employee.FullName))
-            return BadRequest("Ad soyad boş olamaz.");
-        if (employee.MonthlySalary <= 0)
-            return BadRequest("Maaş sıfırdan büyük olmalı.");
+        var problem = Validate(employee);
+        if (problem is not null) return BadRequest(problem);
 
         employee.FullName = employee.FullName.Trim();
         _db.Employees.Add(employee);
@@ -37,16 +35,16 @@ public class EmployeesController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, Employee updated)
     {
-        if (string.IsNullOrWhiteSpace(updated.FullName))
-            return BadRequest("Ad soyad boş olamaz.");
-        if (updated.MonthlySalary <= 0)
-            return BadRequest("Maaş sıfırdan büyük olmalı.");
+        var problem = Validate(updated);
+        if (problem is not null) return BadRequest(problem);
 
         var employee = await _db.Employees.FindAsync(id);
         if (employee is null) return NotFound();
 
         employee.FullName = updated.FullName.Trim();
         employee.MonthlySalary = updated.MonthlySalary;
+        employee.HireDate = updated.HireDate;
+        employee.TerminationDate = updated.TerminationDate;
         await _db.SaveChangesAsync();
         return NoContent();
     }
@@ -60,5 +58,18 @@ public class EmployeesController : ControllerBase
         _db.Employees.Remove(employee);
         await _db.SaveChangesAsync();
         return NoContent();
+    }
+
+    private static string? Validate(Employee employee)
+    {
+        if (string.IsNullOrWhiteSpace(employee.FullName))
+            return "Ad soyad boş olamaz.";
+        if (employee.MonthlySalary <= 0)
+            return "Maaş sıfırdan büyük olmalı.";
+        if (employee.HireDate == default)
+            return "İşe giriş tarihi gerekli.";
+        if (employee.TerminationDate is { } termination && termination < employee.HireDate)
+            return "İşten ayrılış tarihi işe giriş tarihinden önce olamaz.";
+        return null;
     }
 }

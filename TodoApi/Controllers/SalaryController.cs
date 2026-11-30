@@ -28,10 +28,24 @@ public class SalaryController : ControllerBase
         var monthStart = new DateOnly(year, month, 1);
         var monthEnd = monthStart.AddMonths(1).AddDays(-1);
 
+        // Personelin bu ay içinde çalıştığı aralık (işe giriş ve ayrılış tarihine göre)
+        var activeStart = employee.HireDate > monthStart ? employee.HireDate : monthStart;
+        var activeEnd = employee.TerminationDate is { } termination && termination < monthEnd
+            ? termination
+            : monthEnd;
+
+        // Bu ay hiç çalışmadıysa maaş yok
+        if (activeStart > activeEnd)
+            return Ok(new SalaryResult(employee.MonthlySalary, 0, 0, 0, 0m, 0m, 0m));
+
+        // 30 gün esası: tam ay çalışıldıysa 30 gün, kısmi aysa çalışılan takvim günü
+        var employedDays = activeEnd.DayNumber - activeStart.DayNumber + 1;
+        var workedDays = employedDays >= monthEnd.Day ? 30 : Math.Min(employedDays, 30);
+
         var leaves = await _db.Leaves
             .Where(l => l.EmployeeId == employeeId
-                        && l.StartDate <= monthEnd
-                        && l.EndDate >= monthStart)
+                        && l.StartDate <= activeEnd
+                        && l.EndDate >= activeStart)
             .ToListAsync();
 
         var paidDays = 0;
@@ -39,26 +53,31 @@ public class SalaryController : ControllerBase
 
         foreach (var leave in leaves)
         {
-            var start = leave.StartDate > monthStart ? leave.StartDate : monthStart;
-            var end = leave.EndDate < monthEnd ? leave.EndDate : monthEnd;
+            var start = leave.StartDate > activeStart ? leave.StartDate : activeStart;
+            var end = leave.EndDate < activeEnd ? leave.EndDate : activeEnd;
             var days = end.DayNumber - start.DayNumber + 1;
 
             if (leave.IsPaid) paidDays += days;
             else unpaidDays += days;
         }
 
-        unpaidDays = Math.Min(unpaidDays, 30);
-        var deduction = Math.Round(employee.MonthlySalary / 30 * unpaidDays, 2);
-        var net = employee.MonthlySalary - deduction;
+        unpaidDays = Math.Min(unpaidDays, workedDays);
+
+        var dailyRate = employee.MonthlySalary / 30;
+        var earned = Math.Round(dailyRate * workedDays, 2);
+        var deduction = Math.Round(dailyRate * unpaidDays, 2);
+        var net = earned - deduction;
 
         return Ok(new SalaryResult(
-            employee.MonthlySalary, paidDays, unpaidDays, deduction, net));
+            employee.MonthlySalary, workedDays, paidDays, unpaidDays, earned, deduction, net));
     }
 }
 
 public record SalaryResult(
     decimal MonthlySalary,
+    int WorkedDays,
     int PaidLeaveDays,
     int UnpaidLeaveDays,
+    decimal EarnedSalary,
     decimal Deduction,
     decimal NetSalary);

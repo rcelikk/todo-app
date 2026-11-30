@@ -6,7 +6,6 @@ import {
     updateEmployee,
     type Employee,
 } from "./api";
-import WorkLog from "./WorkLog";
 import Leaves from "./Leaves";
 import SalaryCalc from "./SalaryCalc";
 
@@ -14,15 +13,37 @@ function errorMessage(err: unknown) {
     return err instanceof Error ? err.message : "Bir hata oluştu";
 }
 
+function formatDate(date: string) {
+    return new Date(date).toLocaleDateString("tr-TR", { timeZone: "UTC" });
+}
+
+function todayLocal() {
+    return new Date().toLocaleDateString("sv-SE");
+}
+
+function statusOf(emp: Employee) {
+    const today = todayLocal();
+    if (emp.hireDate > today) {
+        return { label: "Başlamadı", className: "badge pending" };
+    }
+    if (emp.terminationDate && emp.terminationDate < today) {
+        return { label: "Ayrıldı", className: "badge ended" };
+    }
+    return { label: "Aktif", className: "badge active" };
+}
+
 function Employees() {
     const [employees, setEmployees] = useState<Employee[]>([]);
     const [fullName, setFullName] = useState("");
     const [salary, setSalary] = useState("");
+    const [hireDate, setHireDate] = useState(todayLocal);
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editName, setEditName] = useState("");
     const [editSalary, setEditSalary] = useState("");
+    const [editHire, setEditHire] = useState("");
+    const [editTermination, setEditTermination] = useState("");
     const [error, setError] = useState("");
 
     const selected = employees.find((emp) => emp.id === selectedId);
@@ -39,11 +60,16 @@ function Employees() {
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        if (!fullName.trim() || !salary) return;
+        if (!fullName.trim() || !salary || !hireDate) return;
 
         try {
             setError("");
-            const created = await createEmployee(fullName.trim(), Number(salary));
+            const created = await createEmployee({
+                fullName: fullName.trim(),
+                monthlySalary: Number(salary),
+                hireDate,
+                terminationDate: null,
+            });
             setEmployees([...employees, created]);
             setFullName("");
             setSalary("");
@@ -56,10 +82,12 @@ function Employees() {
         setEditingId(emp.id);
         setEditName(emp.fullName);
         setEditSalary(String(emp.monthlySalary));
+        setEditHire(emp.hireDate);
+        setEditTermination(emp.terminationDate ?? "");
     }
 
     async function handleSave(emp: Employee) {
-        if (!editName.trim() || !editSalary) return;
+        if (!editName.trim() || !editSalary || !editHire) return;
 
         try {
             setError("");
@@ -67,6 +95,8 @@ function Employees() {
                 ...emp,
                 fullName: editName.trim(),
                 monthlySalary: Number(editSalary),
+                hireDate: editHire,
+                terminationDate: editTermination || null,
             };
             await updateEmployee(updated);
             setEmployees(employees.map((e) => (e.id === emp.id ? updated : e)));
@@ -78,7 +108,7 @@ function Employees() {
 
     async function handleDelete(emp: Employee) {
         const ok = window.confirm(
-            `${emp.fullName} silinsin mi? Mesai ve izin kayıtları da silinir.`
+            `${emp.fullName} silinsin mi? İzin kayıtları da silinir.`
         );
         if (!ok) return;
 
@@ -107,6 +137,14 @@ function Employees() {
                     onChange={(e) => setSalary(e.target.value)}
                     placeholder="Aylık maaş"
                 />
+                <label className="field">
+                    İşe giriş
+                    <input
+                        type="date"
+                        value={hireDate}
+                        onChange={(e) => setHireDate(e.target.value)}
+                    />
+                </label>
                 <button type="submit">Ekle</button>
             </form>
 
@@ -127,59 +165,98 @@ function Employees() {
             )}
 
             <ul className="todo-list">
-                {visible.map((emp) => (
-                    <li
-                        key={emp.id}
-                        className={emp.id === selectedId ? "todo selected" : "todo"}
-                    >
-                        {editingId === emp.id ? (
-                            <>
-                                <input
-                                    className="edit-input"
-                                    value={editName}
-                                    onChange={(e) => setEditName(e.target.value)}
-                                />
-                                <input
-                                    className="edit-input"
-                                    type="number"
-                                    value={editSalary}
-                                    onChange={(e) => setEditSalary(e.target.value)}
-                                />
-                                <button className="secondary" onClick={() => handleSave(emp)}>
-                                    Kaydet
-                                </button>
-                                <button
-                                    className="secondary"
-                                    onClick={() => setEditingId(null)}
-                                >
-                                    İptal
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <span>{emp.fullName}</span>
-                                <span>{emp.monthlySalary.toLocaleString("tr-TR")} ₺</span>
-                                <button
-                                    className="secondary"
-                                    onClick={() => setSelectedId(emp.id)}
-                                >
-                                    Detay
-                                </button>
-                                <button className="secondary" onClick={() => startEdit(emp)}>
-                                    Düzenle
-                                </button>
-                                <button className="delete" onClick={() => handleDelete(emp)}>
-                                    Sil
-                                </button>
-                            </>
-                        )}
-                    </li>
-                ))}
+                {visible.map((emp) => {
+                    const status = statusOf(emp);
+                    return (
+                        <li
+                            key={emp.id}
+                            className={emp.id === selectedId ? "todo selected" : "todo"}
+                        >
+                            {editingId === emp.id ? (
+                                <div className="edit-grid">
+                                    <input
+                                        className="edit-input"
+                                        value={editName}
+                                        onChange={(e) => setEditName(e.target.value)}
+                                        placeholder="Ad Soyad"
+                                    />
+                                    <input
+                                        className="edit-input"
+                                        type="number"
+                                        value={editSalary}
+                                        onChange={(e) => setEditSalary(e.target.value)}
+                                        placeholder="Aylık maaş"
+                                    />
+                                    <label className="field">
+                                        İşe giriş
+                                        <input
+                                            type="date"
+                                            value={editHire}
+                                            onChange={(e) => setEditHire(e.target.value)}
+                                        />
+                                    </label>
+                                    <label className="field">
+                                        İşten ayrılış
+                                        <input
+                                            type="date"
+                                            value={editTermination}
+                                            min={editHire}
+                                            onChange={(e) => setEditTermination(e.target.value)}
+                                        />
+                                    </label>
+                                    <div className="row-actions">
+                                        <button
+                                            className="secondary"
+                                            onClick={() => handleSave(emp)}
+                                        >
+                                            Kaydet
+                                        </button>
+                                        <button
+                                            className="secondary"
+                                            onClick={() => setEditingId(null)}
+                                        >
+                                            İptal
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="emp-info">
+                                        <span className="emp-name">
+                                            {emp.fullName}{" "}
+                                            <span className={status.className}>{status.label}</span>
+                                        </span>
+                                        <span className="emp-meta">
+                                            İşe giriş: {formatDate(emp.hireDate)} · İşten ayrılış:{" "}
+                                            {emp.terminationDate
+                                                ? formatDate(emp.terminationDate)
+                                                : "-"}
+                                        </span>
+                                    </div>
+                                    <span className="emp-salary">
+                                        {emp.monthlySalary.toLocaleString("tr-TR")} ₺
+                                    </span>
+                                    <button
+                                        className="secondary"
+                                        onClick={() => setSelectedId(emp.id)}
+                                    >
+                                        Detay
+                                    </button>
+                                    <button className="secondary" onClick={() => startEdit(emp)}>
+                                        Düzenle
+                                    </button>
+                                    <button className="delete" onClick={() => handleDelete(emp)}>
+                                        Sil
+                                    </button>
+                                </>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
 
             {selected && (
                 <>
-                    <WorkLog employee={selected} />
                     <Leaves employee={selected} />
                     <SalaryCalc key={selected.id} employee={selected} />
                 </>
